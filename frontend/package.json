@@ -16,7 +16,7 @@
     "@capacitor/splash-screen": "^8.0.2",
     "@capacitor/status-bar": "^8.0.4",
     "@capgo/capacitor-native-navigation": "^8.16.3",
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "jszip": "^3.10.2",
     "lucide-react": "^1.76.0",
     "react": "^19.3.1",
