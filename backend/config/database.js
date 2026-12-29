@@ -10,7 +10,9 @@ const pool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0,
   // DECIMAL sonst als String, Summen wurden zu verketteten Zeichenketten.
-  decimalNumbers: true
+  decimalNumbers: true,
+  // Ohne TLS im Compose-Netz scheitert sonst die erste Anmeldung nach jedem MySQL-Neustart.
+  allowPublicKeyRetrieval: true
 });
 
 module.exports = pool.promise();
