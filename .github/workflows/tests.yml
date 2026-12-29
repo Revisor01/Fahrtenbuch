@@ -21,7 +21,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: npm
@@ -118,7 +118,7 @@ jobs:
           persist-credentials: false
           ref: ${{ github.base_ref }}
           path: alt
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
 
@@ -127,6 +127,8 @@ jobs:
           for db in fb_alt fb_neu; do
             mysql -h 127.0.0.1 -uroot -pvertrag -e "CREATE DATABASE $db CHARACTER SET utf8mb4"
           done
+          # Eigenes Konto, weil root durch den Healthcheck schon im Anmelde-Cache steht und Anmeldefehler verdeckt.
+          mysql -h 127.0.0.1 -uroot -pvertrag -e "CREATE USER vertrag_neu IDENTIFIED BY 'vertrag'; GRANT ALL ON *.* TO vertrag_neu"
 
       - name: Abhaengigkeiten
         run: |
@@ -136,7 +138,7 @@ jobs:
       - name: Beide Fassungen starten
         run: |
           (cd alt/backend && DB_NAME=fb_alt PORT=5101 node app.js > ../../alt.log 2>&1 &)
-          (cd neu/backend && DB_NAME=fb_neu PORT=5102 node app.js > ../../neu.log 2>&1 &)
+          (cd neu/backend && DB_USER=vertrag_neu DB_NAME=fb_neu PORT=5102 node app.js > ../../neu.log 2>&1 &)
           for port in 5101 5102; do
             for i in $(seq 1 60); do
               curl -sf "http://127.0.0.1:$port/api/instanzen" >/dev/null && break
